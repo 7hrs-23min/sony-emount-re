@@ -12,6 +12,34 @@ observed 15 fps is the rate of the mode it falls back to (`Hi`). The number 15 i
 
 ## Why the constant hunt could never have worked
 
+### 0. `0x170e` is a message field, not an FPS parameter
+
+The code that "registers" `0x170e` is at `0x2f56d28` and it is not a registry — it is
+message construction:
+
+```
+0x2f56d04  ldrb  w1, [x22, #0x1c]                              ; a flag
+0x2f56d0c  bl    MWF::ParamStd_Template<bool,...>::ParamStd_Template(bool)
+0x2f56d18  mov   w1, #0x1706
+0x2f56d1c  bl    MWF::ObjMsg::AddParam(unsigned int, MWF::Param const&)
+
+0x2f56d28  ldrb  w1, [x22, #0x1d]                              ; <- the "burstFps" field
+0x2f56d30  bl    MWF::ParamStd_Template<bool,...>::ParamStd_Template(bool)
+0x2f56d3c  mov   w1, #0x170e
+0x2f56d40  bl    MWF::ObjMsg::AddParam(unsigned int, MWF::Param const&)
+```
+
+Three things follow:
+
+- `0x170e` is a **field id in the `CaptureInfo` MWF message schema**, and `AddParam` packs
+  the value into an outgoing `ObjMsg`. The same id appearing in `libInfraRemote.so`'s
+  remocon messages is the same mechanism, not a cross-library coincidence.
+- The value is wrapped in `ParamStd_Template<bool>`, i.e. it is transported as a **boolean**,
+  not as a frame rate. Whatever `CaptureInfo+0x1d` means, the camera sends it as a flag.
+- The neighbouring ids (`0x1704`, `0x1705`, `0x1706`, `0x170e`, `0x1707`) come from one
+  struct (`x22`) field by field, so the "parameter id" space is a per-message schema and
+  carries no global meaning.
+
 ### 1. The field is provably dead
 
 | Check | Result |
@@ -21,8 +49,9 @@ observed 15 fps is the rate of the mode it falls back to (`Hi`). The number 15 i
 | `dataflowInfraFramework.so` imports containing `burst` | 0 |
 
 The setter neither is called nor is exported-and-imported. Whatever writes
-`CaptureInfo+0x1d`, it is not this function, and parameter `0x170e` was registered from a
-field that no code path in the package ever sets. It cannot be a control.
+`CaptureInfo+0x1d`, it is not this function. The message builder copies that field into a
+boolean and ships it; no code in the package ever sets it from lens state. It cannot be a
+control.
 
 ### 2. Parameter IDs are table indices, not constants
 

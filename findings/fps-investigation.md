@@ -52,16 +52,17 @@ C_DataflowInfra_Entry_CaptureInfo::GetData_burstFps(uint8_t *) @ 0x3a1dc
 
 The setter is 8 bytes and inlined at every call site; the getter is 12 bytes and inlined.
 
-### Parameter registration
+### How the field is exported
 
-In `appFw.so` at `0x2f56d28`:
+In `appFw.so` at `0x2f56d28` — this is MWF message construction, not a parameter registry.
+`AddParam` packs the field into an outgoing `ObjMsg`, wrapped as a `bool`:
 
 ```
 ldrb w1, [x22, #0x1d]     ; burstFps field
 mov  x0, x19              ; target ParamStd object
-bl   #0x13637c0           ; ParamStd::SetValue
-mov  w1, #0x170e          ; parameter ID
-bl   #0x1362010           ; register with the framework
+bl   #0x13637c0           ; ParamStd_Template<bool>::ctor(bool)
+mov  w1, #0x170e          ; field id in the CaptureInfo message schema
+bl   #0x1362010           ; MWF::ObjMsg::AddParam(id, param)
 ```
 
 The field is exported as **MWF parameter `0x170e`**.
