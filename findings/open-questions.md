@@ -138,6 +138,15 @@ body needs per-frame lens focus updates; a lens that cannot deliver them at Sony
 forces the loop to wait, and the burst rate falls out of that wait. AF-S does one focus
 operation and then fires, so it is unaffected.
 
+**Third observation:** the cadence does *not* change with subject tracking — a static subject
+is just as slow as a moving one. So it is not a reactive wait for focus to settle; the body is
+running a **fixed, slower cadence for the whole time AF-C is selected** with that lens.
+
+That is the signature of a *selected* interval decided once (when AF mode or lens changes),
+not of a per-frame stall. Which is consistent with the drive-mode picture after all: the user
+requested `Hi+`, the menu keeps showing `Hi+`, and the internal mode the capture path runs is
+the limited one — the substitution just isn't reflected back to the UI.
+
 The discriminating measurement is now: **is the limit absolute or proportional?**
 
 - If `Hi+` in AF-C measures the same as `Hi` in AF-C (both ≈ 15), the loop has a fixed floor
