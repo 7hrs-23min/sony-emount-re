@@ -138,11 +138,22 @@ body needs per-frame lens focus updates; a lens that cannot deliver them at Sony
 forces the loop to wait, and the burst rate falls out of that wait. AF-S does one focus
 operation and then fires, so it is unaffected.
 
-**Fourth observation (measured):** **51 frames in 5.09 s** — 50 inter-frame intervals, so
-**≈9.8 fps steady state**. Shutter type and drive mode NOT yet recorded, which turns out to
-matter enormously: 10 fps is exactly the A1's mechanical-shutter ceiling, so if that burst was
-mechanical the number says nothing about the lens. Pending: shutter type, drive mode, and the
-Sony-lens control at identical settings.
+**Fourth observation (measured):** **51 frames in 5.09 s** = 50 inter-frame intervals =
+**≈9.8 fps steady state**, with the **electronic shutter** on a third-party lens in AF-C.
+
+Electronic shutter removes the mechanical ceiling (10 fps) from the explanation, so ~9.8 fps
+is a genuine limit imposed in this configuration — roughly **one third of the A1's 30 fps**.
+
+This is the most interesting number so far, because **10 fps is the `Mid` rate** and
+`LIMITED_MID` (`0xba`) is a distinct enum value. Two readings:
+
+| Reading | What it implies |
+|---|---|
+| selected mode was `Hi+` (30) and it ran at ~10 | the fallback is **two** steps, to Mid, not one step to `LIMITED_HI` (15) — which contradicts the `+3` enum symmetry |
+| selected mode was `Hi` (15) and it ran at ~10 | same conclusion, one step down from Hi |
+| Sony lens also runs ~10 in the same settings | the limit is not lens-related at all |
+
+Still needed: the selected drive mode, and the Sony-lens control at identical settings.
 
 (An earlier, rougher count of ~7 frames in "one Mississippi" is consistent with this once
 first-frame latency is subtracted.) Two readings, and they differ a lot:
