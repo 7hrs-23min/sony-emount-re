@@ -1,0 +1,75 @@
+# State of the Search
+
+A status document, kept honest. What is proven, what has been disproven, what is still open,
+and what the next person should not waste time re-doing.
+
+Last updated after the third pass (parameter table decoded, drive-mode enum recovered).
+
+## Proven
+
+| Finding | Evidence |
+|---|---|
+| No numeric FPS clamp exists anywhere in `BODYDATA.DAT` | exhaustive pattern scans across 297 userspace objects, the kernel `Image`, 123 modules |
+| `SetData_burstFps` is dead code and `0x170e` is a boolean field of the `CaptureInfo` MWF message | 0 callers, 0 imports; `ObjMsg::AddParam(0x170e, ParamStd<bool>)` at `0x2f56d3c` |
+| Drive mode is an enum with pre-encoded limited variants | value registry: `HI_PLUS=0xb5`, `HI=0xb6`, `MID=0xb7`, `LOW=0xb8`, `LIMITED_HI=0xb9`, `LIMITED_MID=0xba`, `LIMITED_LOW=0xbb` |
+| There is no `LIMITED_HI_PLUS` | same registry; `+3` holds for HI/MID/LOW only, and `0xb8+3` is `LIMITED_LOW` |
+| The body decides drive-mode availability in userspace | dispatcher at `0x1db68e0` runs 13 restriction evaluators |
+| Parameter ids are table rows (`0x9c3080`, 5,322 entries) | verified: `setting_drive_mode_limit_cont_shooting_hi_plus` = `0x40f`, and code walks `0x404..0x41e` in id order |
+| The only "15" in the lens vocabulary is a 15-**point** phase-AF class | `PHASE_AF_15POINT_GPMA_2_6`, `PHASE_AF_SHIFT_INVALID`, `PHASE_AF_UNKNOWN` |
+
+## Disproven
+
+| Earlier claim | Why it is wrong |
+|---|---|
+| "The gate is on the sensor MCU" | the body has an explicit in-userspace state machine for drive-mode availability; the cap is one layer earlier |
+| "`0x170e` is the burstFps parameter and controls burst rate" | it is a message field id, transported as a bool, written by nothing |
+| "`nflasha5` is a device tree with no executable code" | it contains a 7,078,400-byte ARM64 Linux `Image` at `0x11200` plus further payload |
+| "`libInfraLensCommunicator.so` has two exports" | 16 exported methods, all message plumbing |
+| "The seven `cmp #15` sites are the last candidates" | all PTP protocol; and `cmp #30` does not exist in that library |
+| "`nflasha30` is 22 MB" | 48 MiB, per `partinf.conf` |
+
+## Open
+
+The one question: **which input marks `Hi+` restricted.** The only individual write of
+`setting_drive_mode_limit_cont_shooting_hi_plus` (`0x40f`) is at `0x22abae8`, and it is
+gated on camera-mode state — including a movie frame-rate parameter — not on lens identity.
+So the lens→mode edge is indirect.
+
+Two viable paths, in order of cost:
+
+1. **Runtime observation (minutes).** Mount a third-party lens, open the drive-mode menu,
+   and look at whether `Hi+` is still listed.
+   - `Hi+` absent → the mode is removed; the restriction model is confirmed at the UI level
+     and the remaining work is cosmetic.
+   - `Hi+` present but the burst runs at 15 → there is a clamp somewhere after all, and the
+     search reopens with the knowledge that it is not a literal `15`.
+
+2. **Protocol reconstruction (days).** The settings layer is generated: parameter table →
+   `ObjMsg` schema → vtable setters (`ldr x4,[x0]; blr x4`). Mapping the schema for the
+   drive-mode messages would name the fields being compared and settle the question
+   statically. This is a real project, not an afternoon.
+
+## Traps for the next person
+
+- **Two id registries, same numbering.** Row `0xb9` is `exposure_mode_digital_zoom` in the
+  parameter table and `DRIVE_MODE_CONT_SHOOTING_LIMITED_HI` in the value registry. Decide
+  the namespace from the callee, not the number. See
+  [`../docs/methodology.md`](../docs/methodology.md#5b-two-id-spaces-that-look-identical--the-trap-that-wasted-the-most-time).
+- **`mov w2, #imm` is often a source line number** in Sony's log macros
+  (`bl 0x3081520; bl printf`). Roughly 40% of small-constant hits are line numbers.
+- **`0xb9` is reused across unrelated subsystems** — AE-lock state among them (`0x1d9c594`
+  stores `0xb9` next to `PRM_toggle_aelock_mode`). Constant-only identification does not work.
+- **`adrp+mov+add` addressing** defeats simple adrp+add xref patterns; `xref.py --slots`
+  handles the relocation case but not the three-instruction form.
+- The `.rodata` byte run `0f 0a 05 14 0f` (15, 10, 5, 20, 15) at `0x39b1b5f` looks like the
+  rate ladder and is referenced by **nothing** in `.text`. It is a tantalising dead end.
+
+## What would change the conclusion
+
+Any of these, in order of strength:
+
+1. A drive-mode menu that lists `Hi+` with a third-party lens attached while the burst runs
+   at 15 fps (restores the clamp hypothesis, but somewhere other than a literal 15).
+2. A `0xb9` write reached from a lens-state comparison, traced end to end.
+3. An SPI capture showing the body instructing a 15 fps readout mode rather than selecting a
+   different mode value.

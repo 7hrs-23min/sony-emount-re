@@ -121,6 +121,11 @@ bl   printf
 
 Filtering those out by call proximity removed 40% of the `0xb9` hits.
 
+A third layer of noise: `0xb9` is reused across unrelated subsystems. `0x1d9c594` stores it
+into a request struct next to `PRM_toggle_aelock_mode` (`0x487`) — AE lock, nothing to do
+with drive modes. Constant-only identification is therefore unreliable even after
+namespace filtering; the enclosing function has to be read.
+
 ## 6. Write down what you did not find
 
 The negative results are the expensive part. Each row in

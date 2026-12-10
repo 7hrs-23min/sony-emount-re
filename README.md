@@ -41,6 +41,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/restriction-model.md` | Why "gate" is the wrong model — drive-mode restrictions |
 | `findings/restriction-evaluator.md` | The evaluator read out: guards on the lens/caution state |
 | `findings/drive-mode-enum.md` | Drive-mode enum values, and why 15 is a mode not a number |
+| `findings/open-questions.md` | Status: proven, disproven, open, and the traps |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 
