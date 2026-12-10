@@ -79,7 +79,14 @@ A second consequence: `movz #0xc000` does not exist anywhere in `appFw.so` or in
 E-mount-protocol-RE is not performed in body userspace code as a literal comparison. The
 body does not know "third party"; it knows *capabilities*.
 
-### 3. The vocabulary is restrictions, not gates
+### 3. The enum has no limited Hi+
+
+`HI_PLUS=0xb5`, `HI=0xb6`, `MID=0xb7`, `LOW=0xb8`, and the limited variants are
+`LIMITED_HI=0xb9`, `LIMITED_MID=0xba`, `LIMITED_LOW=0xbb` — each original mode `+3`. There
+is no `LIMITED_HI_PLUS`, so restricting an active Hi+ has exactly one target: `LIMITED_HI`,
+the Hi rate. Full table and method in [`drive-mode-enum.md`](drive-mode-enum.md).
+
+### 4. The vocabulary is restrictions, not gates
 
 `appFw.so` contains hundreds of parameters of the form:
 

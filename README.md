@@ -11,9 +11,12 @@ every layer that ships in the update package: Linux userspace, the kernel image,
 ruled out with disassembly or string evidence.
 
 **There is no numeric FPS clamp in `BODYDATA.DAT`.** Not in `appFw.so`, not in the 296
-other shared objects, not in the kernel, not in a module. The behaviour is modelled as
-*drive-mode restriction*: an unsuitable lens drops the camera from Hi+ to Hi, and Hi is
-15 fps. See [`findings/restriction-model.md`](findings/restriction-model.md).
+other shared objects, not in the kernel, not in a module. The drive mode is an enum with
+separate values for the limited variants (`HI_PLUS=0xb5`, `HI=0xb6`, `LIMITED_HI=0xb9`),
+and **Hi+ has no limited twin**, so a restriction can only substitute `LIMITED_HI` — which
+runs at the Hi rate, 15 fps. See
+[`findings/drive-mode-enum.md`](findings/drive-mode-enum.md) and
+[`findings/restriction-model.md`](findings/restriction-model.md).
 
 No patches were applied. No firmware was flashed. Nothing was bricked.
 
@@ -34,6 +37,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/fps-investigation.md` | The full FPS investigation, with disassembly |
 | `findings/restriction-model.md` | Why "gate" is the wrong model — drive-mode restrictions |
 | `findings/restriction-evaluator.md` | The evaluator read out: guards on the lens/caution state |
+| `findings/drive-mode-enum.md` | Drive-mode enum values, and why 15 is a mode not a number |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 
