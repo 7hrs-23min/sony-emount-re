@@ -12,7 +12,7 @@ python3 -m venv venv
 
 | Dependency | Needed by |
 |---|---|
-| `capstone` | `disas_arm64.py`, `find_cmp.py --disas`, `find_movz.py --disas` |
+| `capstone` | `disas_arm64.py`, `xref.py`, `find_cmp.py --disas`, `find_movz.py --disas` |
 | `pytsk3` | `extract_ext4.py` |
 | `PyCryptodome` | only if you extend `decrypt_fdat.py` |
 | [`fx30_fw`](https://github.com/OlliV/fx30_fw) | `decrypt_fdat.py` |
@@ -97,6 +97,24 @@ python3 scripts/find_mov_pair.py appFw.so 15 30 200
 
 Addresses are reported as virtual addresses for ELF files, matching objdump. For a raw
 blob, pass `--base`.
+
+### Follow references
+
+```bash
+# who reads this table / string / function?
+python3 scripts/xref.py appFw.so --target 0x4db7840 --window 4
+python3 scripts/xref.py appFw.so --target-string DRIVE_MODE_LIMIT_CONTINUOUS_SHOOTING_HI_PLUS
+
+# names reached through a pointer table: resolve the .rela.dyn slot first
+python3 scripts/xref.py appFw.so --target 0x459b370 --slots
+
+# only page loads (adrp), no add required
+python3 scripts/xref.py appFw.so --target 0x4d7bbe0 --page
+```
+
+This is how Sony's table-driven parameter system is navigated: names are packed in string
+blobs, the pointer to a name lives in a `R_AARCH64_RELATIVE` slot, and the code references
+the *table*, not the string. `--slots` closes that loop.
 
 ### Disassemble
 

@@ -230,6 +230,15 @@ cmp w?, #30:                        0 hits
 
 All accounted for above.
 
+## Reopened: the gate framing was probably wrong
+
+A second pass with an xref engine found that parameter and caution IDs are *table indices*,
+that `SetData_burstFps` is never called at all, and that the behaviour is modelled as
+drive-mode `LIMITED`/`NON_LIMITED` variants rather than a numeric cap. Read
+[`restriction-model.md`](restriction-model.md) before treating the conclusion below as
+final: the searches are correct, but "the gate is downstream" should be restated as "the
+removal of the Hi+ mode happens where we have not yet looked".
+
 ## Conclusion
 
 **The Linux userspace of the A1 does not enforce the stills burst 15 fps cap.** Parameter

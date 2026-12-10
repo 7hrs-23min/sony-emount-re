@@ -10,9 +10,10 @@ every layer that ships in the update package: Linux userspace, the kernel image,
 123 kernel modules. Every candidate location for the stills burst 15 fps cap has been
 ruled out with disassembly or string evidence.
 
-**The stills burst FPS cap is not enforced by any code in `BODYDATA.DAT`.** Not in
-`appFw.so`, not in the 296 other shared objects, not in the kernel, not in a module.
-It is on the sensor MCU, whose firmware is not part of the user-updatable package.
+**There is no numeric FPS clamp in `BODYDATA.DAT`.** Not in `appFw.so`, not in the 296
+other shared objects, not in the kernel, not in a module. The behaviour is modelled as
+*drive-mode restriction*: an unsuitable lens drops the camera from Hi+ to Hi, and Hi is
+15 fps. See [`findings/restriction-model.md`](findings/restriction-model.md).
 
 No patches were applied. No firmware was flashed. Nothing was bricked.
 
@@ -31,6 +32,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/camera-format.md` | Same for the body package |
 | `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
 | `findings/fps-investigation.md` | The full FPS investigation, with disassembly |
+| `findings/restriction-model.md` | Why "gate" is the wrong model — drive-mode restrictions |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 
@@ -48,7 +50,9 @@ Read [`findings/fps-investigation.md`](findings/fps-investigation.md) and
 [`docs/negative-results.md`](docs/negative-results.md). They document what was checked and
 what was ruled out, so you don't repeat it. The remaining paths are all hardware-level:
 
-1. JTAG/SWD on the CXD90057 — breakpoint on the SPI transmit register, trigger a burst,
+1. Trace which lens/AF factor marks `Hi+` as limited inside `appFw.so` — a static
+   data-flow question, see the probe list in `findings/restriction-model.md`
+2. JTAG/SWD on the CXD90057 — breakpoint on the SPI transmit register, trigger a burst,
    capture the sensor's response
 2. Logic analyzer on the SPI bus between body and sensor — compare third-party vs.
    first-party lens handshakes
@@ -64,8 +68,8 @@ exact instruction or symbol and why it isn't the gate. That table is the deliver
 
 - **Not a firmware mod.** Nothing here produces a modified image, and nothing is signed.
 - **Not a flashing tool.** No code path writes to a camera or lens.
-- **Not a bypass.** The sensor MCU's enforcement is not reachable from the update package,
-  so it is not bypassed here — it is identified as the boundary.
+- **Not a bypass.** Whatever removes the Hi+ mode from the selectable set is not patched
+  here. This repository maps where the decision is not.
 
 ## Requirements
 
