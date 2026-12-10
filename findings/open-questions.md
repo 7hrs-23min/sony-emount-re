@@ -124,7 +124,30 @@ The audible difference is the important part: a slower *sound* means the actuato
 slower, not that frames are dropped invisibly. That points at the mechanism being **per-frame
 mechanical or focus work**, not a rate clamp.
 
-### The hypothesis this suggests: iris drive cadence
+### Field observation #2 — the cap is AF-mode specific
+
+- Third-party lens, **AF-C** → slower burst.
+- Third-party lens, **AF-S** → faster burst.
+
+So it is not aperture, not shutter, not the drive-mode menu: the deciding variable is the
+autofocus mode. This matches the community description (15 fps in AF-C) and it means the
+limit lives in the AF-C path, where the body has to drive the lens between frames.
+
+That points at **focus cadence**, not iris cadence, as the primary hypothesis: in AF-C the
+body needs per-frame lens focus updates; a lens that cannot deliver them at Sony's rate
+forces the loop to wait, and the burst rate falls out of that wait. AF-S does one focus
+operation and then fires, so it is unaffected.
+
+The discriminating measurement is now: **is the limit absolute or proportional?**
+
+- If `Hi+` in AF-C measures the same as `Hi` in AF-C (both ≈ 15), the loop has a fixed floor
+  — an absolute cadence.
+- If `Hi` in AF-C measures ≈ half of `Hi+` (≈ 7–8), the loop is scaling the rate — a
+  proportional slowdown.
+
+Those two outcomes imply different code: a fixed wait constant versus a rate divisor.
+
+### The superseded hypothesis: iris drive cadence
 
 `PRM_lens_iris_drive_high_speed_mode_support` exists, is aperture-thresholded (its metadata
 holds `F14`, `F16`, `F18`, `F19`), and a `CAUTION_ID_FACTOR_LENS_IRIS_DRIVE_HIGH_SPEED_NOT_SUPPORT_MSG`
