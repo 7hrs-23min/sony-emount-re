@@ -103,6 +103,47 @@ Consequences for anyone continuing:
 This is the single most useful thing learned in the third pass: the absence of a call edge is
 not an absence of the feature.
 
+## Field observation #1 (camera, third-party lens)
+
+Reported from an A1 with a third-party lens:
+
+- **`Hi+` is present in the drive-mode menu, with or without a lens attached.** The mode is
+  *not* removed.
+- **What changes is the sound** — the burst is noticeably slower on the third-party lens.
+
+What this settles and what it overturns:
+
+| Claim | Status after observation |
+|---|---|
+| The camera removes `Hi+` from the selectable set | **falsified** — the menu offers it |
+| `LIMITED_HI` substitution as the explanation | weakened: no mode change is visible to the user |
+| Something slows the cadence at capture time | **new primary hypothesis** |
+| A literal `15` comparison exists in any code path | still unproven, and still absent from static search |
+
+The audible difference is the important part: a slower *sound* means the actuator cycle is
+slower, not that frames are dropped invisibly. That points at the mechanism being **per-frame
+mechanical or focus work**, not a rate clamp.
+
+### The hypothesis this suggests: iris drive cadence
+
+`PRM_lens_iris_drive_high_speed_mode_support` exists, is aperture-thresholded (its metadata
+holds `F14`, `F16`, `F18`, `F19`), and a `CAUTION_ID_FACTOR_LENS_IRIS_DRIVE_HIGH_SPEED_NOT_SUPPORT_MSG`
+sits in the lens caution table. If the body cannot hold or cycle the aperture quickly on a
+lens that lacks high-speed iris drive, it has to stop the lens down between frames, and the
+burst cadence collapses to whatever that cycle allows. No clamp required: 15 fps would simply
+be how fast the mechanism can go.
+
+This makes a falsifiable prediction, and it costs one test:
+
+- **Wide open** on the third-party lens → cadence should be *fast* (no iris cycling).
+- **Stopped down** (f/8, f/16) → cadence should *slow down*, and the sound should change with
+  it.
+- A Sony lens at the same apertures should stay fast, because it reports high-speed iris
+  drive support.
+
+If aperture makes no difference, the alternative is focus cadence: repeat the test in **MF**
+versus **AF-C**. If MF restores the rate, the limit is the autofocus cycle, not the iris.
+
 ## Traps for the next person
 
 - **Two id registries, same numbering.** Row `0xb9` is `exposure_mode_digital_zoom` in the
