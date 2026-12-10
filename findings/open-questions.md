@@ -35,6 +35,25 @@ The one question: **which input marks `Hi+` restricted.** The only individual wr
 gated on camera-mode state — including a movie frame-rate parameter — not on lens identity.
 So the lens→mode edge is indirect.
 
+The surface is now enumerated. `scripts/param_refs.py` attributes every parameter access to
+a function; for `setting_drive_mode_limit_cont_shooting_hi_plus` (`0x40f`) there are exactly
+**eight** functions in the whole binary:
+
+```
+0x1369574   the name-registration helper (incidental)
+0x15e591c   the bulk applier — writes one value to 0x404..0x41e
+0x20d2654   unread
+0x22ab3fc   contains the only individual write, 0x22abae8 (mode-gated)
+0x278a25c   builds a get-request for 0x40f
+0x29e034c   unread
+0x2aa566c   unread; also touches 0x412, the Hi+ order parameter
+0x2d7b764   unread
+```
+
+Four of them also touch `setting_drive_mode_limit_cont_shooting_hi` (`0x40e`, 29 functions)
+or the order parameter `0x412` (6 functions). That is the complete reading list for this
+question — not 87 MB, five functions.
+
 Two viable paths, in order of cost:
 
 1. **Runtime observation (minutes).** Mount a third-party lens, open the drive-mode menu,

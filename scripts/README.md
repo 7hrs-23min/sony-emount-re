@@ -128,6 +128,18 @@ The parameter table at `.rodata:0x9c3080` has 5,322 24-byte records and **the re
 is the id**, so this is what turns `mov w1, #0x40f` into
 `setting_drive_mode_limit_cont_shooting_hi_plus`.
 
+### Index which functions touch a parameter family
+
+```bash
+python3 scripts/param_refs.py appFw.so --ids 0x40a-0x41e
+python3 scripts/param_refs.py appFw.so --ids 0x40f --verbose
+python3 scripts/param_refs.py appFw.so --name drive_mode_limit
+```
+
+Attributes each `mov w?, #id` to the nearest preceding branch target, so you get "which
+functions deal with this family" in about a second instead of walking 87 MB by hand. For
+the drive-mode limit family that narrows 87 MB to eight functions.
+
 ### Read the caution / restriction logic
 
 ```bash
