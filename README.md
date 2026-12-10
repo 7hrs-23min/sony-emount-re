@@ -33,6 +33,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
 | `findings/fps-investigation.md` | The full FPS investigation, with disassembly |
 | `findings/restriction-model.md` | Why "gate" is the wrong model — drive-mode restrictions |
+| `findings/restriction-evaluator.md` | The evaluator read out: guards on the lens/caution state |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 

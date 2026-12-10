@@ -12,7 +12,7 @@ python3 -m venv venv
 
 | Dependency | Needed by |
 |---|---|
-| `capstone` | `disas_arm64.py`, `xref.py`, `find_cmp.py --disas`, `find_movz.py --disas` |
+| `capstone` | `disas_arm64.py`, `xref.py`, `caution_map.py`, `find_* --disas` |
 | `pytsk3` | `extract_ext4.py` |
 | `PyCryptodome` | only if you extend `decrypt_fdat.py` |
 | [`fx30_fw`](https://github.com/OlliV/fx30_fw) | `decrypt_fdat.py` |
@@ -115,6 +115,27 @@ python3 scripts/xref.py appFw.so --target 0x4d7bbe0 --page
 This is how Sony's table-driven parameter system is navigated: names are packed in string
 blobs, the pointer to a name lives in a `R_AARCH64_RELATIVE` slot, and the code references
 the *table*, not the string. `--slots` closes that loop.
+
+### Read the caution / restriction logic
+
+```bash
+# id -> name table
+python3 scripts/caution_map.py appFw.so --list
+
+# annotated disassembly: every caution raise is named
+python3 scripts/caution_map.py appFw.so --around 0x1db0290 --context 12
+python3 scripts/caution_map.py appFw.so --start 0x1db0160 --end 0x1db02c0
+```
+
+Sony raises cautions with `mov w1, #id; bl 0x1dacff4`, and the id is resolved through a
+sequential 16-byte-record table, so the output reads as
+
+```
+01db028c:  mov      w1, #0x91
+01db0290:  bl       #0x1dacff4   ; CAUTION_ID_FACTOR_CAM_LENS_PHASE_SHIFT_15_MSG
+```
+
+That single annotation is what makes the restriction logic legible.
 
 ### Disassemble
 
