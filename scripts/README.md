@@ -116,6 +116,18 @@ This is how Sony's table-driven parameter system is navigated: names are packed 
 blobs, the pointer to a name lives in a `R_AARCH64_RELATIVE` slot, and the code references
 the *table*, not the string. `--slots` closes that loop.
 
+### Resolve parameter names and ids
+
+```bash
+python3 scripts/param_ids.py appFw.so --id 0x40f
+python3 scripts/param_ids.py appFw.so --name drive_mode_limit
+python3 scripts/param_ids.py appFw.so --dump params.txt
+```
+
+The parameter table at `.rodata:0x9c3080` has 5,322 24-byte records and **the record index
+is the id**, so this is what turns `mov w1, #0x40f` into
+`setting_drive_mode_limit_cont_shooting_hi_plus`.
+
 ### Read the caution / restriction logic
 
 ```bash
