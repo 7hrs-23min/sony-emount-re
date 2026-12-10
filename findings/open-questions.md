@@ -138,8 +138,14 @@ body needs per-frame lens focus updates; a lens that cannot deliver them at Sony
 forces the loop to wait, and the burst rate falls out of that wait. AF-S does one focus
 operation and then fires, so it is unaffected.
 
-**Fourth observation (rough):** counted ~7 frames in "one Mississippi" (~1 s), *the same
-for Hi+ and Hi*. Two readings, and they differ a lot:
+**Fourth observation (measured):** **51 frames in 5.09 s** — 50 inter-frame intervals, so
+**≈9.8 fps steady state**. Shutter type and drive mode NOT yet recorded, which turns out to
+matter enormously: 10 fps is exactly the A1's mechanical-shutter ceiling, so if that burst was
+mechanical the number says nothing about the lens. Pending: shutter type, drive mode, and the
+Sony-lens control at identical settings.
+
+(An earlier, rougher count of ~7 frames in "one Mississippi" is consistent with this once
+first-frame latency is subtracted.) Two readings, and they differ a lot:
 
 - If ~7 fps is real, it is not a Sony drive rate at all (5/10/15/20/30) and not the 15 fps
   everyone reports. That would be a new phenomenon, and the absence of any `15` in the code
