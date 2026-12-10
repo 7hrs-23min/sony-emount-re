@@ -120,16 +120,24 @@ Both fields are lens-state fields, and `0x1db0124`–`0x1db0138` is the only pla
 function that sets `w26`. That is the complete guard chain for the only "15" the lens
 vocabulary contains.
 
-## What the numbers most likely are
+## What the numbers most likely are — and what they are not
 
-`[+0xc58] <= 4` is a bounded class value, and `[+0xd58] == 1` is a type/validity flag. The
-pair reads like *lens communication class* (`0xd58`) and *capability level* (`0xc58`): a
-lens is either in the class that gets the phase-shift-15 treatment or it is not, and within
-that class the capability level decides whether the caution is raised.
+`[+0xc58] <= 4` is a bounded value and `[+0xd58] == 1` is a flag. It is tempting to read
+them as "lens capability class" and "lens type", and an earlier revision of this document
+did exactly that. **That reading is not supported.**
 
-**This is inference, not proof.** The struct offsets are unsymbolised and no code in the
-package names the fields. What *is* proved is the shape: a bounded, table-free comparison on
-two lens fields, with no FPS value anywhere in the chain.
+The context object is a large state buffer accessed in fixed sections — `ctx+0x33000`,
+`ctx+0x34000`, `ctx+0x3b000`, `ctx+0x3e000`, `ctx+0x3f000` — each holding hundreds of slots
+(the evaluator alone touches offsets `0x298`, `0x420`, `0x440`, `0x4a0`, `0x858`, `0x878`,
+`0x898`, `0x8b8`, `0x8d8`, `0x8f8`, `0x918`, `0xba8`, `0xb60`, `0xbf0`, `0xc58`, `0xce0`,
+`0xd58`, `0xd20`, `0xe08`, `0xe38`, `0xe98`, …). These are cached parameter values and
+camera state, not a hand-built lens record. Naming `[+0xd58]` a "lens type" is guesswork.
+
+What *is* proved is the shape: a bounded, table-free comparison on two cached state slots,
+with no FPS value anywhere in the chain, and the caution text as the only output.
+
+The way to name those slots is not more guessing — it is to find which parameter writes them
+(`scripts/xref.py` plus a store-offset scan), or to observe the camera and correlate.
 
 ## Why this strengthens the restriction model
 
@@ -145,17 +153,24 @@ two lens fields, with no FPS value anywhere in the chain.
 
 ## Next
 
-The remaining edge is factor → drive-mode order:
+The remaining edge is factor → drive-mode order.
 
-1. `0x1daf3f8` is the predicate called with indices 0 and 1 around the lens block; it reads
-   `[ctx+0x33000+0x298]` and dispatches on index. Decode its index→flag table and see which
-   factor corresponds to the lens class.
-2. Find the writer of `order_for_drive_mode_limit_cont_shooting_hi_plus`. It is a parameter,
-   so it is set through the generic param API; the *reader* of `setting_drive_mode_cont_shooting_limited`
-   is what turns the state into an available-mode list.
-3. The runtime check remains cheapest: with a third-party lens mounted, does the drive-mode
-   menu still offer Hi+? If it disappears, the restriction model is confirmed at the UI
-   level and the remaining work is cosmetic.
+**Correction:** `0x1daf3f8` is *not* a factor table. It is a precondition/assertion helper —
+it formats a message with `printf` and a source line (1503 at `0x1daf44c`, 1482 at
+`0x1daf4b8`), selects a check by its `w1` argument, and returns a byte. The evaluator calls
+it three times with index 0/1 to ask "is this state self-consistent" before raising a group
+of cautions. There is no index→flag table to decode.
+
+So the open items are:
+
+1. **Name the two slots.** `[ctx+0x3b000+0xd58]` and `[…+0xc58]` are written somewhere;
+   a store-offset scan gives ~10 candidate writers for each, and narrowing them needs the
+   consumer chain, not another guess.
+2. **Find the writer of `order_for_drive_mode_limit_cont_shooting_hi_plus`** — the parameter
+   that actually removes Hi+ from the selectable set.
+3. **The runtime check stays cheapest**: with a third-party lens mounted, does the drive-mode
+   menu still offer Hi+? If it disappears, the restriction model is confirmed at the UI level
+   and the rest is bookkeeping.
 
 ## Correction to earlier notes
 
