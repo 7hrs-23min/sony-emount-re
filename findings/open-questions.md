@@ -156,6 +156,12 @@ The discriminating measurement is now: **is the limit absolute or proportional?*
 
 Those two outcomes imply different code: a fixed wait constant versus a rate divisor.
 
+Prepared for the "absolute" case and already negative: a scan of every 32-bit constant
+assembled by `movz`+`movk` in `appFw.so` (7,577 of them) contains **no `33333`, `66666` or
+`66667`** — so the cadence is not expressed as a microsecond interval. It is either a count
+in the sensor's line timebase, a divisor, or a value held in the sensor/CP layer rather than
+in `appFw.so`.
+
 ### The superseded hypothesis: iris drive cadence
 
 `PRM_lens_iris_drive_high_speed_mode_support` exists, is aperture-thresholded (its metadata
