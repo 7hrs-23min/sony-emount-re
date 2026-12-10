@@ -116,7 +116,7 @@ visible in one place:
 | `0x08d` | `CAUTION_ID_FACTOR_CAM_LENS_AF_SUPPORT_MSG` |
 | `0x08f` | `CAUTION_ID_FACTOR_CAM_LENS_AF_A_NOT_SUPPORT_MSG` |
 | `0x090` | `CAUTION_ID_FACTOR_CAM_LENS_AF_AREA_CENTER_ONLY_EXC_CONF_LENS_CHANGEABLE_EMOUNT_MSG` |
-| **`0x091`** | **`CAUTION_ID_FACTOR_CAM_LENS_PHASE_SHIFT_15_MSG`** |
+| **`0x091`** | **`CAUTION_ID_FACTOR_CAM_LENS_PHASE_SHIFT_15_MSG`** — the 15 is a *phase-AF point count*, not fps |
 | `0x092` | `CAUTION_ID_FACTOR_CAM_LENS_PHASE_SHIFT_NA_MSG` |
 | `0x093` | `CAUTION_ID_FACTOR_CAM_LENS_PHASE_SHIFT_OTHER_MSG` |
 | `0x097` | `CAUTION_ID_FACTOR_CAM_LENS_AF_SYSTEM_PHASE_DETECTION_AF_MSG` |
@@ -124,8 +124,9 @@ visible in one place:
 | `0x0a7` | `CAUTION_ID_FACTOR_LENS_IRIS_DRIVE_HIGH_SPEED_NOT_SUPPORT_MSG` |
 | `0x0cf`–`0x0d3` | drive-mode cautions (single, burst, **speed-priority continuous**, self-timer) |
 
-Caution `0x91` is the only "15" in the entire lens vocabulary, and it is a *message about
-lens behaviour*, not a rate assignment. It is raised from the lens-caution evaluator, e.g.:
+Caution `0x91` is the only "15" in the entire lens vocabulary, and it is **not a frame
+rate**: `GPMA` elsewhere in the same vocabulary expands to 15-point phase AF
+(`PHASE_AF_15POINT_GPMA_2_6`), and the caution triad is `PHASE_SHIFT_15` / `_NA` / `_OTHER`. It is raised from the lens-caution evaluator, e.g.:
 
 ```
 0x1db0270  mov  x0, x19

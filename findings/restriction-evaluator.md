@@ -118,7 +118,7 @@ if (!w26) raise(PHASE_SHIFT_15, AF_AREA_CENTER_ONLY, PHASE_SHIFT_NA);
 
 Both fields are lens-state fields, and `0x1db0124`–`0x1db0138` is the only place in the
 function that sets `w26`. That is the complete guard chain for the only "15" the lens
-vocabulary contains.
+vocabulary contains — and that 15 is a phase-AF point count, not a frame rate (see below).
 
 ## What the numbers most likely are — and what they are not
 
@@ -149,7 +149,7 @@ The way to name those slots is not more guessing — it is to find which paramet
   cautions being computed together.
 - The camera's own words for the situation are "phase shift 15", "phase shift NA",
   "AF area center only" — descriptions of a *lens capability state*, not of a frame-rate
-  variable.
+  variable. There is now no "15 fps" anywhere in the lens vocabulary at all.
 
 ## Next
 

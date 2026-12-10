@@ -10,6 +10,9 @@ every layer that ships in the update package: Linux userspace, the kernel image,
 123 kernel modules. Every candidate location for the stills burst 15 fps cap has been
 ruled out with disassembly or string evidence.
 
+**There is no `15` anywhere in the frame-rate code.** The only "15" in the lens vocabulary
+is a 15-**point** phase-AF class (`PHASE_AF_15POINT_GPMA_2_6`), not 15 fps.
+
 **There is no numeric FPS clamp in `BODYDATA.DAT`.** Not in `appFw.so`, not in the 296
 other shared objects, not in the kernel, not in a module. The drive mode is an enum with
 separate values for the limited variants (`HI_PLUS=0xb5`, `HI=0xb6`, `LIMITED_HI=0xb9`),
