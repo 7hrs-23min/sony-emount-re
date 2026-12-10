@@ -153,7 +153,21 @@ This is the most interesting number so far, because **10 fps is the `Mid` rate**
 | selected mode was `Hi` (15) and it ran at ~10 | same conclusion, one step down from Hi |
 | Sony lens also runs ~10 in the same settings | the limit is not lens-related at all |
 
-Still needed: the selected drive mode, and the Sony-lens control at identical settings.
+**Selected mode: `Hi`** (nominal 15 fps) — so 15 → 9.8 is a **2/3 ratio**, not the two-step
+fallback the `Hi+` reading would have implied. The enum story survives; the interesting part
+is the ratio.
+
+If the body pays one extra frame-time per shot for lens communication, every mode scales by
+2/3: 30 → 20, 15 → 10, 10 → 6.7. The `Hi` measurement fits this exactly (15 → 9.8).
+
+Predictions to test, 5.09 s bursts:
+
+| Config | 2/3 rule | flat 10 cap | 1/3 |
+|---|---:|---:|---:|
+| third-party `Hi+` | ~100 frames | ~50 | ~50 |
+| Sony `Hi` | ~76 frames | ~76 | ~76 |
+
+Still needed: third-party `Hi+`, and the Sony control.
 
 (An earlier, rougher count of ~7 frames in "one Mississippi" is consistent with this once
 first-frame latency is subtracted.) Two readings, and they differ a lot:
