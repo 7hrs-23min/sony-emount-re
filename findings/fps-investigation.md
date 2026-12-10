@@ -108,15 +108,19 @@ against 15, no clamp, no branch.
 
 ## `libInfraLensCommunicator.so` — fully disassembled
 
-14,544 bytes, 922 lines of disassembly, two exports:
+14,544 bytes, 923 instructions, 16 exported functions. The two that sound relevant:
 
-| Function | Behaviour |
-|---|---|
-| `GetMountedLensInfo` | 400+ lines, all IPC error handling. Copies cached fields to the output struct. No classification. |
-| `GetSupportedCommandIds` | Returns a fixed array of command IDs from `.rodata` at `0x130118`. No conditionals. |
+| Function | Address | Size | Behaviour |
+|---|---|---:|---|
+| `LensCommunicator::GetMountedLensInfo` | `0x1c68` | 700 B | All IPC error handling. Copies cached fields into the output struct. No classification. |
+| `LensCommunicator::GetSuopportedCommandIds` (Sony's spelling) | `0x1bac` | 188 B | Returns a fixed command-ID array. No conditionals. |
+
+The rest is message plumbing: `InitCmd`, `FinalizeCmd`, `StartEvt`, `SndSyncMsg`,
+`ReqTranserCmp`, `ReadBackup`, `SetInvalidCmd`, `OsalSyncRcvMsgCb`.
 
 This library is a message-passing wrapper to the lens controller. There is no E-mount state
-machine and no lens-class test in it.
+machine and no lens-class test in it — no `movz #0x8000` and no `movz #0xC000` anywhere in
+the file, so the ID-range test documented by E-mount-protocol-RE is not performed here.
 
 ## `libInfraRemoteShooting.so` (151,672 bytes)
 

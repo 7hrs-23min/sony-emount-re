@@ -56,13 +56,15 @@ looked up by name, not by numeric FPS.
 
 ## `libInfraLensCommunicator.so` — 14,544 bytes, fully disassembled
 
-| Function | Behaviour |
-|---|---|
-| `GetMountedLensInfo` | 400+ lines, all IPC error handling; copies cached fields to the output struct; no classification |
-| `GetSupportedCommandIds` | returns a fixed array of command IDs from `.rodata` at `0x130118`; no conditionals |
+923 instructions, 16 exported functions, all message plumbing.
 
-This is a message-passing wrapper to the lens controller. There is no E-mount state
-machine, no `0x8000`/`0xC000` range test, and no rate decision in it.
+| Function | Address | Size | Behaviour |
+|---|---|---:|---|
+| `LensCommunicator::GetMountedLensInfo` | `0x1c68` | 700 B | IPC error handling and struct copy; no classification |
+| `LensCommunicator::GetSuopportedCommandIds` | `0x1bac` | 188 B | fixed command-ID array; no conditionals |
+
+There is no `movz #0x8000` and no `movz #0xC000` in the file, so the lens-ID range test is
+not performed here, and no rate decision is made here.
 
 ## `libInfraRemote.so` — 1,333,240 bytes
 
