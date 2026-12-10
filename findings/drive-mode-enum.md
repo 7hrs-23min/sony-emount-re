@@ -19,6 +19,13 @@ entry is built as `mov w0, #value; str w0, [slot]; adrp/add name; bl register`:
 | `0xbf`–`0xc7` | self-timer variants | — |
 | `0xc8`+ | continuous bracket / self-timer burst variants | — |
 
+**Namespace warning:** the table above is the *value* registry. The *parameter* registry at
+`.rodata:0x9c3080` numbers independently, so parameter `0xb9` is
+`PRM_HAITA_exposure_mode_digital_zoom`, not a drive mode. `mov w1, #0xb9` against a param
+accessor and `mov w0, #0xb9` stored next to `DRIVE_MODE_CONT_SHOOTING_LIMITED_HI` at
+`0x13d22ec` are different things. See
+[`../docs/methodology.md`](../docs/methodology.md#5b-two-id-spaces-that-look-identical--the-trap-that-wasted-the-most-time).
+
 (The registration also emits the UI-side enums separately: `DRIVE_MODE_DIAL_POS_CONT_SHOOTING_HI_PLUS`
 = 2, `…_HI` = 3, at table `0x4d9bf30`; those are menu positions, not capture modes.)
 

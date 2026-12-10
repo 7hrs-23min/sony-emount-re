@@ -92,6 +92,35 @@ searchable thing is the *parameter ID* the field is registered under, `0x170e`, 
 `0x1d` struct offset. Both were searched across every library, plus `strb #0x1d` and
 `ldrb #0x1d`.
 
+## 5b. Two id spaces that look identical — the trap that wasted the most time
+
+`appFw.so` has two registries that both number from zero:
+
+| Registry | Row `0xb5` | Row `0xb9` | Used as |
+|---|---|---|---|
+| parameter table (`0x9c3080`, 5,322 rows) | `PRM_setting_s_q_tl_shoot_mode_mode_toggle_slow_quick_motion` | `PRM_HAITA_exposure_mode_digital_zoom` | `mov w1, #id; bl <get/set param>` |
+| value table (per-domain, registered at `0x13d1c00`) | `DRIVE_MODE_CONT_SHOOTING_HI_PLUS` | `DRIVE_MODE_CONT_SHOOTING_LIMITED_HI` | stored into a mode field, compared in dispatch |
+
+So `mov w2, #0xb9` means "digital zoom" in one context and "limited Hi drive mode" in
+another. Every proximity search that pairs "the Hi+ constant" with "the limited-Hi
+constant" across the two spaces is noise — and several of the searches in this repository
+initially produced exactly that noise.
+
+Rule: decide from the **callee**, not the number.
+
+- `bl <get/set param>` with the id in `w1` → parameter table.
+- `str`/`strb` into a struct field, or a comparison feeding a mode dispatch → value table.
+
+Worse, `mov w2, #imm` is also how the log macros pass a **source line number**:
+
+```
+adrp x20, <file> ; adrp x22, <fmt> ; mov w2, #0xb9   ; line 185, not an enum
+bl   0x3081520   ; log setup
+bl   printf
+```
+
+Filtering those out by call proximity removed 40% of the `0xb9` hits.
+
 ## 6. Write down what you did not find
 
 The negative results are the expensive part. Each row in
