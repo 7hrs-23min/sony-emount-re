@@ -138,6 +138,19 @@ body needs per-frame lens focus updates; a lens that cannot deliver them at Sony
 forces the loop to wait, and the burst rate falls out of that wait. AF-S does one focus
 operation and then fires, so it is unaffected.
 
+**Fourth observation (rough):** counted ~7 frames in "one Mississippi" (~1 s), *the same
+for Hi+ and Hi*. Two readings, and they differ a lot:
+
+- If ~7 fps is real, it is not a Sony drive rate at all (5/10/15/20/30) and not the 15 fps
+  everyone reports. That would be a new phenomenon, and the absence of any `15` in the code
+  would suddenly make sense.
+- If it is ~15 fps with ~500 ms of first-frame latency, the count of a 1 s burst lands near
+  7–8 and everything is consistent with the published behaviour.
+
+Counting cannot distinguish these, because the first-frame latency is inside the measurement
+window. The next measurement must come from EXIF `SubSecTime` on consecutive frames, which
+gives the interval between *frames*, not frames per second.
+
 **Third observation:** the cadence does *not* change with subject tracking — a static subject
 is just as slow as a moving one. So it is not a reactive wait for focus to settle; the body is
 running a **fixed, slower cadence for the whole time AF-C is selected** with that lens.
