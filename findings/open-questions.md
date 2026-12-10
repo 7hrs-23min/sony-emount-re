@@ -68,6 +68,41 @@ Two viable paths, in order of cost:
    drive-mode messages would name the fields being compared and settle the question
    statically. This is a real project, not an afternoon.
 
+## The generated-settings architecture (why the edge is hard to xref)
+
+The three large functions that touch the drive-mode limit family are not readers or writers
+of the values — they are a **reaction table**, uniformly generated:
+
+```
+0x2aaa6ec  mov  w0, #0x40e
+0x2aaa6f0  movk w0, #0x2cf, lsl #16   ; token = (group 0x2cf, param 0x40e)
+0x2aaa6f4  bl   0x29dd9fc             ; is this condition active?
+0x2aaa6f8  tst  w0, #0xff
+0x2aaa6fc  b.eq 0x2aaa714             ; no -> next param
+0x2aaa700  adrp x2, #0x7c3c000
+0x2aaa704  mov  w1, w19
+0x2aaa708  add  x2, x2, #0xf68
+0x2aaa70c  mov  w0, #0x709            ; action
+0x2aaa710  bl   0x2936cdc             ; dispatch(action, ctx, arg)
+```
+
+One block per parameter, ascending, 40 bytes apart, action ids incrementing with the param
+(`0x708`, `0x709`, `0x70a`, …). The same generator emits this for stills, movie and playback
+contexts — hence three copies.
+
+Consequences for anyone continuing:
+
+- The parameter's *value* is never read here; only its change is observed. So an xref chain
+  from a param id will lead into the reaction layer, not into the decision.
+- The decision is upstream, in whatever writes the param (bulk applier `0x15e591c`, the
+  mode-gated write at `0x22abae8`, or the defaults table at `0x20f49a0`).
+- Which means: **static xref cannot connect the lens to the drive mode**, because the link is
+  a value flowing through a generic message bus (`ObjMsg` → vtable setters), not a call edge.
+  Following it requires modelling the message schema, or observing the camera.
+
+This is the single most useful thing learned in the third pass: the absence of a call edge is
+not an absence of the feature.
+
 ## Traps for the next person
 
 - **Two id registries, same numbering.** Row `0xb9` is `exposure_mode_digital_zoom` in the
