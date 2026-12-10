@@ -167,7 +167,45 @@ Predictions to test, 5.09 s bursts:
 | third-party `Hi+` | ~100 frames | ~50 | ~50 |
 | Sony `Hi` | ~76 frames | ~76 | ~76 |
 
-Still needed: third-party `Hi+`, and the Sony control.
+**Result: `Hi+` and `Hi` both measure 51 frames in 5 s.** So the rate is a **flat ~10 fps**,
+independent of the requested drive mode. The 2/3 scaling hypothesis is dead.
+
+That is the signature of a bottleneck *downstream of the drive mode*: the mode asks for 15 or
+30 and the camera delivers 10 either way. Nothing about a mode table explains that; a fixed
+per-shot cost does.
+
+### Leading hypothesis: the AF-C loop rate
+
+Contrast-detect AF runs as a servo loop at a fixed rate, and continuous shooting in AF-C
+cannot outrun the loop that has to confirm focus between frames. A lens that does not report
+focal-plane phase-detection support forces AF-C onto that loop, and the burst rate becomes the
+loop rate — 10 Hz.
+
+It fits every observation, which no previous hypothesis has:
+
+| Observation | Explained? |
+|---|---|
+| AF-C slow, AF-S fast | AF-S is one focus operation, no servo loop |
+| Static subject just as slow | the loop runs at its rate whether or not focus moves |
+| `Hi+` and `Hi` both ~10 | the loop is the bottleneck, not the mode |
+| No `15` anywhere in the firmware | there is no rate to clamp; the number emerges from AF timing |
+| Lens vocabulary distinguishes `LENS_AF_SUPPORTED_AF_C` / `LENS_AF_NOT_SUPPORTED_AF_C` | exactly this capability split |
+| `PHASE_AF_SHIFT_INVALID`, `LensFocalPlanePhaseDetectionAFSupport` params exist | the body models phase-detect support explicitly |
+
+Under this reading there is **no gate and no clamp** — which is precisely what 480 MB of
+firmware has been saying. The 15 fps figure the community reports may be a different body's
+CDAF rate, or the A1 with a lens that sits somewhere between the two AF modes.
+
+### The one measurement that would confirm it
+
+Sony lens, AF-C, electronic shutter, `Hi+` or `Hi`, 5 seconds:
+
+- **~150 frames (30 fps)** → confirmed: the third-party lens costs the phase-detect path, and
+  the ~10 fps is the contrast-detect loop rate.
+- **~51 frames (10 fps)** → falsified: the limit is not lens-dependent, and AF-C itself is
+  capped on this body.
+
+Everything now rests on that control.
 
 (An earlier, rougher count of ~7 frames in "one Mississippi" is consistent with this once
 first-frame latency is subtracted.) Two readings, and they differ a lot:
