@@ -1,0 +1,48 @@
+# Sony SEL200600G v4.00 — cramfs updater image (updater.img) contents
+#
+# updater.img is the first region of the decrypted FDAT: 126,976 bytes at
+# offset 0x200, cramfs v2, read-only and fully compressed. 38 files in the
+# unpacked tree.
+#
+path                                          size
+--------------------------------------------------
+/bin/body_common.sh                            125
+/bin/chkfirm.sh                                903
+/bin/chknandcapa.elf                         6,180
+/bin/edisx.elf                               6,292
+/bin/edit_mount.sh                             265
+/bin/endufp.sh                                  45
+/bin/endupdate.sh                            2,151
+/bin/filecheck.sh                               91
+/bin/getledval.elf                           2,260
+/bin/getmis.elf                              3,432
+/bin/keep_big_backup.sh                      1,190
+/bin/loader_writer.sh                        1,289
+/bin/pformat3.elf                           12,672
+/bin/startupdate.sh                            886
+/bin/uc_ca_firmup.elf                       15,500
+/bin/uc_crc32sum.elf                         8,928
+/bin/uc_crc32sumprfile.elf                  15,444
+/bin/uc_mkfs.elf                             6,056
+/bin/uc_pabe.elf                             4,248
+/bin/ud_cerase.elf                           3,756
+/bin/ud_frfup2.elf                           9,832
+/bin/ud_fsys_format.elf                      3,024
+/bin/ud_get_power_ic_type.elf                2,796
+/bin/ud_get_uudtype.elf                      2,464
+/bin/ud_keep_backup.elf                      3,440
+/bin/ud_wbi_drop.elf                         6,032
+/bin/us_ca_firm.sh                           1,773
+/bin/us_crc32sum.sh                          1,195
+/bin/us_crc32sum_appli.sh                    1,885
+/bin/us_crc32sum_backup.sh                   1,426
+/bin/us_crc32sumprfile.sh                    1,291
+/bin/us_front_firmup.sh                        559
+/bin/us_mkfs.sh                              4,871
+/bodylib/libupdaterbody.so                 114,184
+/config/body_version                             9
+/config/chassis                                  8
+/config/config.xml                           1,798
+/usr/lib/libupdatercommon.so                38,924
+
+38 files, 287,224 bytes uncompressed

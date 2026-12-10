@@ -1,0 +1,102 @@
+# Sony E-mount Firmware Reverse Engineering
+
+Static analysis of two Sony firmware packages:
+
+- **SEL200600G v4.00** — FE 200-600mm f/5.6-6.3 G OSS lens
+- **ILCE-1 (A1) v4.00** — Alpha 1 camera body
+
+Both are decrypted and mapped. The lens side is complete. The body side is complete at
+every layer that ships in the update package: Linux userspace, the kernel image, and all
+123 kernel modules. Every candidate location for the stills burst 15 fps cap has been
+ruled out with disassembly or string evidence.
+
+**The stills burst FPS cap is not enforced by any code in `BODYDATA.DAT`.** Not in
+`appFw.so`, not in the 296 other shared objects, not in the kernel, not in a module.
+It is on the sensor MCU, whose firmware is not part of the user-updatable package.
+
+No patches were applied. No firmware was flashed. Nothing was bricked.
+
+## What's here
+
+| Path | Contents |
+|---|---|
+| `docs/lens-firmware-analysis.md` | SEL200600G package teardown |
+| `docs/camera-firmware-analysis.md` | A1 package teardown |
+| `docs/partition-map.md` | `nflasha1`–`nflasha30` layout, exact sizes |
+| `docs/negative-results.md` | Every location ruled out, with evidence |
+| `docs/community-context.md` | ArcaneLantern, E-mount-protocol-RE |
+| `docs/methodology.md` | How the analysis was done, and how to repeat it |
+| `docs/reddit-summary.md` | The write-up posted to r/SonyAlpha |
+| `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
+| `findings/camera-format.md` | Same for the body package |
+| `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
+| `findings/fps-investigation.md` | The full FPS investigation, with disassembly |
+| `data/` | Partition maps, library inventory, filtered strings |
+| `scripts/` | Decrypt, parse, extract, search, disassemble |
+
+## What you can do with this
+
+### If you have a Sony CXD90057 or CXD4132 device
+
+The container format, parsers, and extraction scripts work for any lens or body that uses
+the same cipher. Replace the `.dat` file and the scripts should work unmodified. The
+partition map applies to the A1; other bodies share the structure but not the numbers.
+
+### If you're working on the FPS cap
+
+Read [`findings/fps-investigation.md`](findings/fps-investigation.md) and
+[`docs/negative-results.md`](docs/negative-results.md). They document what was checked and
+what was ruled out, so you don't repeat it. The remaining paths are all hardware-level:
+
+1. JTAG/SWD on the CXD90057 — breakpoint on the SPI transmit register, trigger a burst,
+   capture the sensor's response
+2. Logic analyzer on the SPI bus between body and sensor — compare third-party vs.
+   first-party lens handshakes
+3. Collaboration with [ArcaneLantern](https://github.com/ArcaneLantern) — they have the
+   execution framework on 12 bodies and no A1 hardware
+
+### If you want to reuse the negative result
+
+[`docs/negative-results.md`](docs/negative-results.md) has one row per search, with the
+exact instruction or symbol and why it isn't the gate. That table is the deliverable.
+
+## What this is not
+
+- **Not a firmware mod.** Nothing here produces a modified image, and nothing is signed.
+- **Not a flashing tool.** No code path writes to a camera or lens.
+- **Not a bypass.** The sensor MCU's enforcement is not reachable from the update package,
+  so it is not bypassed here — it is identified as the boundary.
+
+## Requirements
+
+- Python 3.10+
+- `capstone` — ARM64 disassembly (`scripts/disas_arm64.py`, `--disas` modes)
+- `pytsk3` — ext2 extraction (`scripts/extract_ext4.py`)
+- `PyCryptodome` — only if you extend `scripts/decrypt_fdat.py`
+- [`fx30_fw`](https://github.com/OlliV/fx30_fw) — FDAT decryption
+
+`scripts/parse_lfu_container.py`, `scripts/parse_fdat_header.py`,
+`scripts/extract_fat12.py`, `scripts/profile_entropy.py`, `scripts/find_*.py` are stdlib
+only. See [`scripts/README.md`](scripts/README.md) for setup and usage.
+
+## Community
+
+This work builds on:
+
+- **fwtool.py** by ma1co — <https://github.com/ma1co/fwtool.py>
+- **fx30_fw** by OlliV — <https://github.com/OlliV/fx30_fw>
+- **E-mount-protocol-RE** by weiziqian — <https://github.com/weiziqian/E-mount-protocol-RE>
+- **ArcaneLantern** — <https://github.com/ArcaneLantern>
+
+The LV0 key (AES key used by both packages) has been public since 2011 (fail0verflow).
+
+## License
+
+MIT — see [LICENSE](LICENSE). Sony firmware is Sony's property; this repository contains
+analysis and tooling only, never firmware.
+
+## Disclaimer
+
+Nothing in this repository involves flashing modified firmware to a real device. If you
+choose to apply any of these findings to real hardware, you do so at your own risk.
+Bricking a $6,500 camera is not covered by the license, common sense, or Sony's warranty.

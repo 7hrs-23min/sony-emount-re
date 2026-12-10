@@ -1,0 +1,138 @@
+# Scripts
+
+Everything here is a single file with a `main()`, no package layout, no config. Run them
+with any Python 3.10+.
+
+## Requirements
+
+```bash
+python3 -m venv venv
+./venv/bin/pip install capstone pytsk3 pycryptodomex
+```
+
+| Dependency | Needed by |
+|---|---|
+| `capstone` | `disas_arm64.py`, `find_cmp.py --disas`, `find_movz.py --disas` |
+| `pytsk3` | `extract_ext4.py` |
+| `PyCryptodome` | only if you extend `decrypt_fdat.py` |
+| [`fx30_fw`](https://github.com/OlliV/fx30_fw) | `decrypt_fdat.py` |
+
+The rest are stdlib only: `parse_lfu_container.py`, `parse_fdat_header.py`,
+`extract_fat12.py`, `profile_entropy.py`, `find_cmp.py`, `find_movz.py`,
+`find_mov_pair.py`, and the `elf.py` helper they share.
+
+Optional, for convenience:
+
+```bash
+brew install e2fsprogs        # cramfsck, for updater.img
+```
+
+## Setup
+
+```bash
+git clone https://github.com/OlliV/fx30_fw.git
+git clone https://github.com/ma1co/fwtool.py.git
+```
+
+Put the firmware you own in a work directory — never in this repo. `.gitignore` excludes
+`*.dat`, `*.fdat`, `*.tar`, `*.dmg`, `fdat.bin` and the extracted trees.
+
+## Usage
+
+### Decrypt a package
+
+```bash
+# camera
+python3 scripts/decrypt_fdat.py BODYDATA.DAT fdat.bin
+
+# lens
+python3 scripts/decrypt_fdat.py FirmwareData_user_Updater_SEL200600GV4D.dat lens.fdat \
+        --toolchain fx30_fw/tools/decrypt_fdat.py
+```
+
+### Inspect the containers
+
+```bash
+python3 scripts/parse_lfu_container.py lens_payload.dat
+python3 scripts/parse_fdat_header.py fdat.bin
+python3 scripts/parse_fdat_header.py fdat.bin --tar
+python3 scripts/parse_fdat_header.py fdat.bin --extract fw_extracted
+```
+
+`parse_lfu_container.py` also verifies the `DEND` CRC32, and `parse_fdat_header.py` verifies
+the header CRC32 — if either says `MISMATCH`, stop.
+
+### Extract filesystems
+
+```bash
+tar -xf firmware.tar -C fw_extracted
+
+python3 scripts/extract_fat12.py fw_extracted/0700_part_image/dev/nflasha8 out/nflasha8
+python3 scripts/extract_fat12.py fw_extracted/0700_part_image/dev/nflasha3 out/nflasha3
+python3 scripts/extract_ext4.py  fw_extracted/0700_part_image/dev/nflasha15 out/usr
+```
+
+`extract_fat12.py` lists without a second argument, and `--all` extracts every file.
+`extract_ext4.py` applies a filename filter by default; `--all` extracts all 881 files.
+
+### Profile a binary
+
+```bash
+python3 scripts/profile_entropy.py fdat.bin
+python3 scripts/profile_entropy.py fdat.bin --window 0x4000
+```
+
+### Search ARM64 code by encoding
+
+```bash
+# mov w?, #0x170e  (the burst-FPS parameter id)
+python3 scripts/find_movz.py libInfraRemote.so 0x170e
+
+# cmp w?, #15
+python3 scripts/find_cmp.py libInfraRemote.so 15
+
+# two constants near each other
+python3 scripts/find_mov_pair.py appFw.so 15 30 200
+```
+
+Addresses are reported as virtual addresses for ELF files, matching objdump. For a raw
+blob, pass `--base`.
+
+### Disassemble
+
+```bash
+# whole .text (large)
+python3 scripts/disas_arm64.py appFw.so
+
+# a range
+python3 scripts/disas_arm64.py libInfraRemote.so --start 0xee400 --end 0xee460
+
+# context around one address, with strings
+python3 scripts/disas_arm64.py libInfraRemote.so --around 0xee420 --context 12 --resolve-strings
+```
+
+Output annotates `bl` targets with dynsym symbols and PLT stub names, which is what makes
+Sony's stripped libraries readable:
+
+```
+0xee414:  bl   #0x750e0  <MrpwDebugManager::Print(unsigned int, char const*, ...)>
+0xee420:  cmp  w20, #0xf
+0xee440:  bl   #0x74de0  <MrpwProtocolManager::openSession(unsigned int)>
+```
+
+## `elf.py`
+
+A minimal ELF64 reader, shared by the other scripts. It exposes sections, symbols, imports
+and a PLT map, with no third-party dependency. `nm` on these libraries reports "no symbols"
+because the static table is stripped; the dynamic table survives, and `elf.py` reads that.
+
+## Reproducing the FPS result
+
+```bash
+LIB=fw_extracted/nflasha15_extracted/lib/libInfraRemote.so
+python3 scripts/find_cmp.py  $LIB 15     # 7 hits
+python3 scripts/find_cmp.py  $LIB 30     # 0 hits
+python3 scripts/find_movz.py $LIB 0x170e # 5 hits, all remocon
+```
+
+Expected outputs are listed in [`../docs/negative-results.md`](../docs/negative-results.md).

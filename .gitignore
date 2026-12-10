@@ -1,0 +1,26 @@
+# Firmware images — never commit these
+*.dat
+*.fdat
+*.dmg
+*.tar
+*.DAT
+BODYDATA.*
+firmware.*
+lens_payload.*
+fdat.bin
+updater.img
+
+# Extracted firmware trees
+fw_extracted/
+nflasha*/
+fx30_fw/
+fwtool.py/
+unpacked_lens/
+
+# Working files
+venv/
+venv_a1/
+__pycache__/
+*.pyc
+.DS_Store
+/tmp/

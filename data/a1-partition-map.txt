@@ -1,0 +1,41 @@
+# Sony A1 (ILCE-1) v4.00 — flash partition map
+#
+# Source: 0300_partconf/partinf.conf inside firmware.tar (Sony-generated text
+# config; only the derived numbers are reproduced here). Starts and sizes are
+# in 512-byte sectors; byte offsets are size x 512. The last partition ends at
+# 0x35E000 sectors = 1.68 GiB, the addressable size of the body's NAND.
+#
+device               start      size         bytes       MiB  type group / role
+--------------------------------------------------------------------------------------------------------------------
+/dev/nflasha1          128     49024    25,100,288   23.9375  0x05 System Group   SYSTEM (Updater)
+/dev/nflasha2        49152     40960    20,971,520   20.0000  0x05 System Group   SYSTEM (Setting)
+/dev/nflasha3        90112    153600    78,643,200   75.0000  0x05 System Group   SYSTEM (Main)
+/dev/nflasha4       243712     24576    12,582,912   12.0000  0x04 System Group   MPR Flash Backup
+/dev/nflasha5       268288    614400   314,572,800  300.0000  0x06 System Group   Warm Boot Image
+/dev/nflasha6       882688     51200    26,214,400   25.0000  0x05 System Group   Jiritsu
+/dev/nflasha7       933888     32768    16,777,216   16.0000  0x04 System Group   Rootfs
+/dev/nflasha8       966656    131072    67,108,864   64.0000  0x05 System Group   CP Data
+/dev/nflasha9      1097728         0             0    0.0000  0x04 System Group   reserved
+/dev/nflasha10     1097728     24576    12,582,912   12.0000  0x05 Work Group     Work
+/dev/nflasha11     1122304   1024000   524,288,000  500.0000  0x05 Work Group     Log
+/dev/nflasha12     2146304     81920    41,943,040   40.0000  0x05 Work Group     Network
+/dev/nflasha13     2228224      8192     4,194,304    4.0000  0x05 Work Group     UpdaterWork
+/dev/nflasha14     2236416         0             0    0.0000  0x04 Work Group     reserved
+/dev/nflasha15     2236416   1024000   524,288,000  500.0000  0x04 User Group     usr
+/dev/nflasha16     3260416         0             0    0.0000  0x04 User Group     reserved
+/dev/nflasha17     3260416         0             0    0.0000  0x04 User Group     reserved
+/dev/nflasha18     3260416     40960    20,971,520   20.0000  0x05 User Group     LensData
+/dev/nflasha19     3301376         0             0    0.0000  0x04 User Group     reserved
+/dev/nflasha20     3301376         0             0    0.0000  0x04 User Group     reserved
+/dev/nflasha21     3301376         0             0    0.0000  0x04 User Group     reserved
+/dev/nflasha22     3301376         0             0    0.0000  0x04 User Group     reserved
+/dev/nflasha23     3301376    131072    67,108,864   64.0000  0x05 Customer Group PMBP
+/dev/nflasha24     3432448         0             0    0.0000  0x04 Customer Group Storage
+/dev/nflasha25     3432448         0             0    0.0000  0x04 Customer Group BGM(MP3)
+/dev/nflasha26     3432448         0             0    0.0000  0x04 Customer Group BGM(AC3)
+/dev/nflasha27     3432448         0             0    0.0000  0x04 Customer Group reserved
+/dev/nflasha28     3432448         0             0    0.0000  0x04 Customer Group reserved
+/dev/nflasha29     3432448         0             0    0.0000  0x04 Customer Group reserved
+/dev/nflasha30     3432448     98304    50,331,648   48.0000  0x05 User Group     LutData
+
+total: 3,530,624 sectors = 1,807,679,488 bytes = 1.684 GiB
