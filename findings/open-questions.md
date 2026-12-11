@@ -296,6 +296,60 @@ has a vocabulary for drive modes, because it is not a drive-mode property.
 Two other symbols in the same set corroborate earlier findings: `BO_ID_GPMA` (the body exports
 its GPMA phase-AF class) and `BO_ID_DRIVE_MODE`, `BO_ID_BURST_SPEED` individually exported.
 
+## The `nflasha5` payload, examined
+
+The ~280 MB beyond the kernel image is **184 ARM64 ELF executables** — the imaging / display /
+scene cores of the warm-boot bundle, not userspace duplicates:
+
+| Contains | Evidence |
+|---|---|
+| imaging wrappers | `infra_wrapper_imaging::detail::set_iris_drive(...)`, 44 hits |
+| scene selection | `AUTO_SCN_SCENE_SELECTION_*` |
+| memory recall | `RECALL_SHOOT_SET_DRIVE_MODE_CONT_SHOOTING_HI_PLUS` … |
+| **the AF/lens message dictionary** | 594 `PID_`/`NID_`/`EID_` ids in one ELF at `0x38d3200` |
+| no lens-identity logic | zero hits for `PRM_`/`CAUTION_ID_` lens strings |
+
+### What the message dictionary says
+
+The core at `0x38d3200` defines the commands the app sends to the imaging stack:
+
+```
+PID_SET_DRIVE_MODE                0x4008
+PID_SET_CAPTURE_START             0x4038
+PID_SET_CAPTURE_END               0x4039
+PID_SET_FOCUS_CONT_DRIVE          0x4069
+PID_SET_AF_DRIVE_SPEED            0x4021
+PID_SET_AF_PRIORITY_IRIS_DRIVE_MODE 0x4101
+PID_SET_IRIS_DRIVE_MODE           0x405A
+PID_SET_SHUT_DRIVE_MODE           0x405B
+PID_SET_PRIORITY_SETUP_AF_RELEASE 0x4062   <-- priority model
+EID_REL_CAPTURE_START             0x300C
+NID_CAPTURE_START_NOTIFY          0x1000
+NID_CONT_COUNT_NOTIFY             0x1007
+```
+
+`PID_SET_PRIORITY_SETUP_AF_RELEASE` is the important one: the camera has an explicit
+**AF-versus-release priority** model. Under AF priority, each frame in a burst waits for focus
+confirmation before the shutter fires; under release priority it fires on the requested
+cadence and accepts soft frames.
+
+That is exactly the observed behaviour:
+
+- **AF-S** — a single focus operation, then fire. No wait per frame → fast.
+- **AF-C** — every frame waits for focus confirmation. With a lens that confirms slowly (no
+  phase-detect feedback), each frame costs a full focus cycle → flat ~10 fps regardless of the
+  drive mode, because the wait, not the mode, sets the tempo.
+
+### The setting that should expose it
+
+`PRM_setting_af_c_priority_setup` — id **`0x06c7`** — and its AF-S twin at `0x06c6`. A
+user-facing menu item (AF-C Priority Set) that feeds `PID_SET_PRIORITY_SETUP_AF_RELEASE`.
+
+**Test:** set AF-C priority to *Release* (or *Balanced* where offered) and re-measure. If the
+third-party burst jumps to ~30 fps, the "15 fps cap" is not a lens lock at all — it is
+AF-priority behaviour, and the community complaint is really "third-party lenses cannot
+confirm focus fast enough under AF priority".
+
 ## Traps for the next person
 
 - **Two id registries, same numbering.** Row `0xb9` is `exposure_mode_digital_zoom` in the
