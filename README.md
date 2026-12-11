@@ -10,6 +10,11 @@ every layer that ships in the update package: Linux userspace, the kernel image,
 123 kernel modules. Every candidate location for the stills burst 15 fps cap has been
 ruled out with disassembly or string evidence.
 
+**Measured on hardware:** with a third-party lens in AF-C, electronic shutter, the A1 runs
+**~10 fps regardless of drive mode** — requesting `Hi+` (30) or `Hi` (15) both deliver 10, and
+the rate does not change with subject motion. AF-S is unimpeded. See
+[`findings/field-measurements.md`](findings/field-measurements.md).
+
 **There is no `15` anywhere in the frame-rate code.** The only "15" in the lens vocabulary
 is a 15-**point** phase-AF class (`PHASE_AF_15POINT_GPMA_2_6`), not 15 fps.
 
@@ -42,6 +47,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/restriction-evaluator.md` | The evaluator read out: guards on the lens/caution state |
 | `findings/drive-mode-enum.md` | Drive-mode enum values, and why 15 is a mode not a number |
 | `findings/open-questions.md` | Status: proven, disproven, open, and the traps |
+| `findings/field-measurements.md` | Rates measured on hardware, and what they rule out |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 
