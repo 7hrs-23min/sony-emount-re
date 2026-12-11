@@ -38,6 +38,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `docs/negative-results.md` | Every location ruled out, with evidence |
 | `docs/community-context.md` | ArcaneLantern, E-mount-protocol-RE |
 | `docs/methodology.md` | How the analysis was done, and how to repeat it |
+| `docs/map.md` | **The tree**: what is mapped, down to which functions |
 | `docs/reddit-summary.md` | The write-up posted to r/SonyAlpha |
 | `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
 | `findings/camera-format.md` | Same for the body package |
