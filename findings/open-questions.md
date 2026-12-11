@@ -264,6 +264,38 @@ This makes a falsifiable prediction, and it costs one test:
 If aperture makes no difference, the alternative is focus cadence: repeat the test in **MF**
 versus **AF-C**. If MF restores the rate, the limit is the autofocus cycle, not the iris.
 
+## Three vocabularies, one direction of flow
+
+The package uses three parallel naming schemes, and knowing which is which prevents a lot of
+wrong turns.
+
+| Prefix | Where | Role |
+|---|---|---|
+| `PRM_` / `VAL_` | parameter table at `.rodata:0x9c3080`, 5,322 rows, index = id | the settings layer: current values, their domains, and their reactions |
+| `BO_` | `/scenario/*.so` (519 `BO_` symbols, 426 `BO_STATE_`) | **body state exported to the media pipelines** — drive mode, burst speed, burst max, GPMA, imager size, media state |
+| `CAUTION_ID_` | 16-byte-record tables in `.data.rel.ro` | user-facing warnings and restriction notices |
+
+The `BO_` set is the interesting one for this investigation because of what it *doesn't* have:
+
+```
+BO_STATE_BURST_SPEED_HI_PLUS
+BO_STATE_BURST_SPEED_HI
+BO_STATE_BURST_SPEED_MID
+BO_STATE_BURST_SPEED_LOW
+BO_STATE_BURST_MAX_UNKNOWN
+```
+
+Only the user-facing speeds and an "unknown". No limited variants, no rate. The AVBB pipeline
+is told *which speed the user selected* and *nothing about the achieved rate*. So the media
+layer cannot be the source of the 10 fps, and it has no way to represent a 15 fps clamp even
+if one existed.
+
+That is consistent with the measurements: the restriction is invisible to every layer that
+has a vocabulary for drive modes, because it is not a drive-mode property.
+
+Two other symbols in the same set corroborate earlier findings: `BO_ID_GPMA` (the body exports
+its GPMA phase-AF class) and `BO_ID_DRIVE_MODE`, `BO_ID_BURST_SPEED` individually exported.
+
 ## Traps for the next person
 
 - **Two id registries, same numbering.** Row `0xb9` is `exposure_mode_digital_zoom` in the
