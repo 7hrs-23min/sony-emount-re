@@ -1,7 +1,11 @@
-# I mapped the Sony A1 firmware looking for the "third-party lens 15 fps cap". There is no cap.
+# Findings thus far — Sony A1 firmware and the third-party lens 15 fps question
 
 **Repo:** <https://github.com/7hrs-23min/sony-emount-re> — static analysis of ILCE-1 (A1)
 v4.00 and SEL200600G v4.00, plus measurements on hardware.
+
+**Status:** work in progress. This is where the investigation stands, not a final answer —
+the one measurement that would confirm or kill the current explanation is listed at the end
+and has not been run yet.
 
 ---
 
