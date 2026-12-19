@@ -129,7 +129,7 @@ If you have A1 hardware and want to go further, the remaining paths are:
 
 Thanks to ma1co (`fwtool.py`), fail0verflow (LV0 key disclosure, 2011) and the Magic
 Lantern community (EF protocol documentation). Full write-up, scripts and the negative
-results table are in the repo: `github.com/<user>/sony-emount-re`.
+results table are in the repo: `github.com/7hrs-23min/sony-emount-re`.
 
 ---
 

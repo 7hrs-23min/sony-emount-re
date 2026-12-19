@@ -1,5 +1,7 @@
 # Sony E-mount Firmware Reverse Engineering
 
+> **Announcement / discussion:** https://github.com/7hrs-23min/sony-emount-re/discussions/1
+
 Static analysis of two Sony firmware packages:
 
 - **SEL200600G v4.00** — FE 200-600mm f/5.6-6.3 G OSS lens
