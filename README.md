@@ -40,6 +40,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `docs/methodology.md` | How the analysis was done, and how to repeat it |
 | `docs/map.md` | **The tree**: what is mapped, down to which functions |
 | `docs/reddit-summary.md` | The write-up posted to r/SonyAlpha |
+| `docs/github-post.md` | The announcement post for GitHub |
 | `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
 | `findings/camera-format.md` | Same for the body package |
 | `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
