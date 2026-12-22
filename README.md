@@ -43,6 +43,8 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `docs/map.md` | **The tree**: what is mapped, down to which functions |
 | `docs/reddit-summary.md` | The write-up posted to r/SonyAlpha |
 | `docs/github-post.md` | The announcement post for GitHub |
+| `docs/update-2026-12-22.md` | Short update: the Open Gate brief, cross-checked |
+| `docs/memo-to-contribute.md` | How to help — three read-only tests |
 | `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
 | `findings/camera-format.md` | Same for the body package |
 | `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
