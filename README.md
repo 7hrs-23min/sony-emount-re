@@ -30,6 +30,9 @@ runs at the Hi rate, 15 fps. See
 
 No patches were applied. No firmware was flashed. Nothing was bricked.
 
+**Open gate, 2026-12-22:** the A1 II kit v4's 3x3 sensor-mode-swap route (2880 x 1920 full-height, scaled to 3840 x 2560) has been
+ported to the A1 kit from these findings. See [`docs/open-gate-3x3-a1.md`](docs/open-gate-3x3-a1.md). It has not run on an A1.
+
 ## What's here
 
 | Path | Contents |
@@ -45,6 +48,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `docs/github-post.md` | The announcement post for GitHub |
 | `docs/update-2026-12-22.md` | Short update: the Open Gate brief, cross-checked |
 | `docs/memo-to-open-gate.md` | Memo to the Open Gate project: our findings vs theirs, next steps |
+| `docs/open-gate-3x3-a1.md` | The A1 3x3 sensor-mode-swap open gate: why mode 0x14 could not work, the A1 II v4 route, and the A1 port |
 | `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
 | `findings/camera-format.md` | Same for the body package |
 | `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
