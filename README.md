@@ -52,6 +52,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/drive-mode-enum.md` | Drive-mode enum values, and why 15 is a mode not a number |
 | `findings/open-questions.md` | Status: proven, disproven, open, and the traps |
 | `findings/field-measurements.md` | Rates measured on hardware, and what they rule out |
+| `findings/brief-crosscheck.md` | Cross-check of the Open Gate brief against the firmware |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 

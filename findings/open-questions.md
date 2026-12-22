@@ -350,6 +350,27 @@ third-party burst jumps to ~30 fps, the "15 fps cap" is not a lens lock at all �
 AF-priority behaviour, and the community complaint is really "third-party lenses cannot
 confirm focus fast enough under AF priority".
 
+## Outside brief (2026-12-22)
+
+An external brief from the open-gate project maps the same cap and answers this repo's
+open question. Its structural claims verify against these files: the Hi+ electric-shutter
+ladder at `0x4dd7700` (15/s is ordinal 5), option ids 848–855, the 12-cell lens-capability
+grid, the order-value family, and the coprocessor strings in `nflasha8/CPAPP-B.BIN`
+(`ParamCheckErr` at `0x203610`, `frate_req` at `0x20362d`). See
+[`brief-crosscheck.md`](brief-crosscheck.md) for the verification and the two label
+corrections.
+
+What it changes:
+
+- `setting_drive_mode_limit_cont_shooting_*` (`0x40a`–`0x40f`) is the **user menu**, not the
+  lens gate. The gate is the `order_for_drive_mode_limit_*` family (`0x411`–`0x41c`), set by
+  a rule engine from the lens-capability grid (`0xb7`/`0xb8`).
+- The 15/s tier is a **first-class registered rung** on every body — the number is a
+  selection, not a clamp.
+- Discrepancy: the brief predicts limited → 15 fps; measurement here was ~10 fps. See the
+  confounder list in the cross-check (Cont. Shooting Speed menu, Aperture Drive in AF, RAW
+  compression) before trusting the 10.
+
 ## Traps for the next person
 
 - **Two id registries, same numbering.** Row `0xb9` is `exposure_mode_digital_zoom` in the
