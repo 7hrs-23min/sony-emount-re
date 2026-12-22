@@ -25,6 +25,12 @@ The 4K mode 0x14 has no full-height column. Changing the register-matrix window 
 read-out limit: the camera core still receives only the 16:9 band. Every stock movie sensor mode is 16:9; full height exists only in
 still and live-view modes.
 
+**Hardware confirmation (tester run3, 2026-11-30).** The old `test6_ladder` ran on an A1 4.00: rung 0 ran cleanly, rung 16 restarted
+with `REMOTE Exception detected:irq93` and the firmware's `S-Ele Refresh ng` force exception (pc 0x42b1ba, counter 11). The saved
+ladder result is `[[0, "ran"], [16, "restarted"]]`, so the mode had no more than 15 extra rows below the stock 16:9 band. The same
+run's dump read the panel type bytes as rear 2 (4:3), viewfinder 2 (4:3). Those results concern the old 0x14 route, not the 3x3 mode
+swap.
+
 The correct next step is to borrow a sensor mode that is already full height. The A1 II kit v4 (2026-11-29) did exactly that: it gives
 the four 4K movie modes the set-up of drive mode 0x5020 (sensor mode 0x02, 3x3 binned, full-height 2880 x 1920), then scales to
 3840 x 2560. The A1 sensor tables are byte-identical to the A1 II's, so the table side of that design ports directly.
