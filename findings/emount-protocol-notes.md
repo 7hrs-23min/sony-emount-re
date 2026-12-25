@@ -215,6 +215,34 @@ What it does not contain: any of the modern AF records (weiziqian's `0x04` recor
 burst-rate or drive-mode field, and no lens-ID or capability-bitmap layout (the `0x01`/`0x07`
 payloads are cross-referenced by weiziqian's docs, not this one).
 
+## LexOptical's open PR #4: a body emulator
+
+[LexOptical/E-Mount#4](https://github.com/LexOptical/E-Mount/pull/4) (open since Mar 2026,
+unmerged) adds the mirror image of the LensEmulator:
+
+- **`BodyEmulator/`** drives a real lens: generates the BODY_VD_LENS pulse with an
+  `IntervalTimer` (`VD_FREQUENCY_HZ 60`), runs the init sequence, sends periodic `0x04` queries
+  and optional `0x03` AF/aperture commands (`requestAF(position)`); timestamps every message
+  with `micros()`.
+- **`LISTEN_ONLY`** mode sniffs real body↔lens traffic (a Teensy in the middle) — the same role
+  as Entropy512's logic-analyser rig, but cheaper.
+- Fixes for the speed-change pin reassignment (issue #3) and pin wiring (issue #1).
+
+Why it matters for the rate question: this is the first piece of equipment described here that
+can put the *lens* under test without a camera. Issuing an AF move at a controlled 60 Hz cadence
+and timing the lens's response would show directly how many 60 Hz ticks a given lens needs per
+AF exchange — the quantity the 60/n ladder hypothesis says decides the burst rate. Caveat: it
+uses the 2016-era `0x03` fields (bytes 21/22) for the AF target, not the modern `0x04` focus
+records, so it would need the newer records added for a meaningful A1/third-party-lens test.
+
+## The 50 Hz tick — field confirmation
+
+[Issue #2](https://github.com/LexOptical/E-Mount/issues/2) (closed, Oct 2024): a user reports
+"a 50 Hz pulse instead of 60 Hz" on a **EU model**. That turns the 60/50 Hz regional note from a
+docs remark into an observed fact. It matters because the drive-rate ladder is 60/n on a
+60 Hz body; a 50 Hz-tick body should quantise to 50/n instead (25 = 50/2, 12.5 = 50/4), which
+is a clean prediction to test by changing the region setting.
+
 ## Caveats about the captures
 
 - A6000, not A1; init only; one adapter, two Sony lenses.
