@@ -60,6 +60,7 @@ ported to the A1 kit from these findings. See [`docs/open-gate-3x3-a1.md`](docs/
 | `findings/open-questions.md` | Status: proven, disproven, open, and the traps |
 | `findings/field-measurements.md` | Rates measured on hardware, and what they rule out |
 | `findings/brief-crosscheck.md` | Cross-check of the Open Gate brief against the firmware |
+| `findings/emount-protocol-notes.md` | E-mount link: the 60 Hz tick and the drive-rate ladder |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 
