@@ -175,6 +175,46 @@ compatibility lists. Those lists, fetched from Sony, are collected in
 PDF set supplied: pages 1–8 and 10–15; page 9 is missing and the live site returns 403 to a
 fetcher, so that one page was not read.
 
+## LexOptical's protocol document (the supplied `.docx`)
+
+It is the same document as their public Google Doc — no conflict with it, and the tables are
+cleaner. What it contains that is worth having here:
+
+**The main loop** — "Two message slots in each direction run at 60 Hz":
+
+```
+Lens->Body: 0x05 (aperture/focus status)
+Lens->Body: 0x06 (focus position status)
+Body->Lens: 0x03 (aperture / camera state)
+Body->Lens: 0x04 (focus / other records)
+```
+
+This is the same four-frame cycle weiziqian documents, and it is what we measured at 16.68 ms.
+The doc also notes the 60 Hz pulse "may run at 50 Hz in some regions".
+
+**A minimal init for a manual lens.** Voigtlander 15mm on a NEX-7, 750 kbaud only, no speed
+negotiation, and it skips 0x01/0x07/0x08 entirely:
+
+```
+0x0B, 0x09, 0x0D, 0x10, 0x0A   (body, with matching lens replies)
+```
+
+That is the shortest valid handshake in the document and the natural starting point for a
+synthetic lens. Shutdown is the inverse: 0x0A pair, then 0x16 pair.
+
+**Message definitions** (its numbering, NEX-7-era): `0x03` aperture/camera state, `0x05`
+aperture + focus status (focus position, aperture in stops/256 with 0x4AB darkest, moving flag,
+targets echoing 0x03 bytes 21–22), `0x06` focus position status, `0x0C` baud switch
+(`0x02` sent, `0x01` returned), `0x1C` stop AF, `0x1D` absolute/relative move, `0x1F` AF hunt,
+`0x22` absolute move, `0x2F` echo, `0x3C` move at speed.
+
+**"Limit flags"** are the focus travel limits (Focus Max / Focus Min), not frame-rate limits —
+same caveat as above.
+
+What it does not contain: any of the modern AF records (weiziqian's `0x04` record set), any
+burst-rate or drive-mode field, and no lens-ID or capability-bitmap layout (the `0x01`/`0x07`
+payloads are cross-referenced by weiziqian's docs, not this one).
+
 ## Caveats about the captures
 
 - A6000, not A1; init only; one adapter, two Sony lenses.
