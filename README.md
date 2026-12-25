@@ -30,6 +30,9 @@ runs at the Hi rate, 15 fps. See
 
 No patches were applied. No firmware was flashed. Nothing was bricked.
 
+**Open gate, 2026-12-22:** the A1 II kit v4's 3x3 sensor-mode-swap route (2880 x 1920 full-height, scaled to 3840 x 2560) has been
+ported to the A1 kit from these findings. See [`docs/open-gate-3x3-a1.md`](docs/open-gate-3x3-a1.md). It has not run on an A1.
+
 ## What's here
 
 | Path | Contents |
@@ -45,6 +48,9 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `docs/github-post.md` | The announcement post for GitHub |
 | `docs/update-2026-12-22.md` | Short update: the Open Gate brief, cross-checked |
 | `docs/memo-to-open-gate.md` | Memo to the Open Gate project: our findings vs theirs, next steps |
+| `docs/sony-continuous-shooting-rules.md` | Sony's published rate rules (A1/A9) and which settings slow it |
+| `docs/open-gate-3x3-a1.md` | The A1 3x3 sensor-mode-swap open gate: why mode 0x14 could not work, the A1 II v4 route, and the A1 port |
+| `docs/service-mode-a1.md` | A1 Senser/Jiritsu service commands, the two file-read routes, and the read-only service probe |
 | `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
 | `findings/camera-format.md` | Same for the body package |
 | `findings/model-gate.md` | `BackupCmpModel` — why cross-lens flashing fails |
@@ -55,6 +61,7 @@ No patches were applied. No firmware was flashed. Nothing was bricked.
 | `findings/open-questions.md` | Status: proven, disproven, open, and the traps |
 | `findings/field-measurements.md` | Rates measured on hardware, and what they rule out |
 | `findings/brief-crosscheck.md` | Cross-check of the Open Gate brief against the firmware |
+| `findings/emount-protocol-notes.md` | E-mount link: the 60 Hz tick and the drive-rate ladder |
 | `data/` | Partition maps, library inventory, filtered strings |
 | `scripts/` | Decrypt, parse, extract, search, disassemble |
 
