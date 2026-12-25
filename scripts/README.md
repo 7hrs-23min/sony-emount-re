@@ -199,3 +199,12 @@ python3 scripts/find_movz.py $LIB 0x170e # 5 hits, all remocon
 ```
 
 Expected outputs are listed in [`../docs/negative-results.md`](../docs/negative-results.md).
+
+### A1 service-mode command table
+
+```bash
+python3 scripts/a1_service_commands.py /path/to/libsencore.so
+```
+
+Lists the A1 Jiritsu commands and their `0x4000 | id` opcodes. The read-only probe that uses them lives in the
+A1 kit's `windows/tools/camera_tests/CT7_service_read/a1_service_read.py`; see `docs/service-mode-a1.md`.
