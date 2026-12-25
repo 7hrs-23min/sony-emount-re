@@ -141,6 +141,40 @@ hypothesis under control: synthesise a lens that reports one capability cell and
 drive-mode tier the body offers. Caveats: NEX-7 era, 750 kbaud only, missing the newer
 message IDs (0x3D/0x3F) a current body asks for.
 
+## The Dyxum thread (2016–2026)
+
+The primary historical record: Entropy512's
+["E-mount electronic protocol reverse engineering"](https://www.dyxum.com/dforum/emount-electronic-protocol-reverse-engineering_topic119522_page1.html)
+thread, opened May 2016 and still alive (its last page has weiziqian announcing
+E-mount-protocol-RE, Oct 2026). Useful bits not repeated elsewhere:
+
+- **The 60 Hz loop behaves like the AF loop.** A 2019 post shows the 60 Hz command/response loop
+  being *paused* on a shutter press (`0x0A` then `0x0B` exchanges) and resumed afterwards. That
+  gives a per-shot protocol cost and is one candidate for the burst ladder's tick count.
+- **AF-C drives absolute positioning (`0x1D`).** "Mode 0x0000 — first two bytes are absolute
+  position ... pretty much the sole AF command for EA3 ... rare to see anything else when a
+  native lens is in AF-C." The other `0x1D` modes are relative moves used by CDAF. So in AF-C a
+  lens gets a position target every cycle; whether it can execute it in one 60 Hz tick is
+  exactly our question.
+- **Newer fast lenses add new messages.** In 2019 they found SEL24105G + A7M3 (24-105G is one of
+  the "20 fps" lenses) "uses a whole PILE of new messages, and frequently sets the message type
+  to 3" — i.e. high-speed capability may be negotiated via new messages, not just a lens ID
+  table. This is the most interesting pointer for the FPS question in the thread.
+- **Lens debug UART.** Leegong decoded a debug interface inside SEL55210 firmware (AD, GPIO, RAM,
+  syslog). Not relevant to rate, but it is a route into lens firmware internals.
+- **Message-size tables from the laea firmware** (Leegong: B2L/L2B lengths per message id) and
+  the 2017 `0x1D` mode analysis (`0x0000` absolute, `0x3cff`/`0x0400` relative).
+- **Aperture encoding** — stops/256, f/1.0 = 16 stops; the "focus distance" field in `0x05` is
+  about `100 * sqrt(focal length)` at infinity.
+
+Not useful: the thread has essentially no coverage of the 15 fps lens cap itself — its only
+related lines are "the 24-105G is one of the newer 20 FPS lenses" and pointers to Sony's
+compatibility lists. Those lists, fetched from Sony, are collected in
+[`../docs/sony-continuous-shooting-rules.md`](../docs/sony-continuous-shooting-rules.md).
+
+PDF set supplied: pages 1–8 and 10–15; page 9 is missing and the live site returns 403 to a
+fetcher, so that one page was not read.
+
 ## Caveats about the captures
 
 - A6000, not A1; init only; one adapter, two Sony lenses.
