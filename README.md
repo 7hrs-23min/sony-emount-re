@@ -48,6 +48,7 @@ ported to the A1 kit from these findings. See [`docs/open-gate-3x3-a1.md`](docs/
 | `docs/github-post.md` | The announcement post for GitHub |
 | `docs/update-2026-12-22.md` | Short update: the Open Gate brief, cross-checked |
 | `docs/memo-to-open-gate.md` | Memo to the Open Gate project: our findings vs theirs, next steps |
+| `docs/sony-continuous-shooting-rules.md` | Sony's published rate rules (A1/A9) and which settings slow it |
 | `docs/open-gate-3x3-a1.md` | The A1 3x3 sensor-mode-swap open gate: why mode 0x14 could not work, the A1 II v4 route, and the A1 port |
 | `docs/service-mode-a1.md` | A1 Senser/Jiritsu service commands, the two file-read routes, and the read-only service probe |
 | `findings/lens-format.md` | UFU + FDAT + cramfs format spec |
