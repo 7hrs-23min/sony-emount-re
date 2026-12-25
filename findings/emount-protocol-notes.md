@@ -102,6 +102,45 @@ So the adapter reports `pl[0] = 02` (adapter mode — straight-to-target focus, 
 video) and an ID outside the E-mount and third-party blocks. That matches the independent
 documentation and confirms the decoder is reading the right offsets.
 
+## Cross-check against LexOptical's traffic samples
+
+[LexOptical/E-Mount](https://github.com/LexOptical/E-Mount) (Arduino lens emulator + protocol
+doc) and its companion [E-Mount-Traffic-Samples](https://github.com/LexOptical/E-Mount-Traffic-Samples)
+give a second, independent capture set: **NEX-7**, 2015-16 era, with a Sony 28-70, a Sony/Zeiss
+55/1.8, a Zeiss 28/2.8 and a manual Voigtlander 15/4.5. The tick is the same on all of them:
+
+| sample | msgs | median interval (TX 0x03) |
+|---|---:|---:|
+| nex7-sony-28-70mm-at-70mm | 451 | 16.683 ms (59.9 Hz) |
+| nex7-sony-55mm-init | 1132 | 16.684 ms |
+| nex7-voigtlander-15mm-4.5-30cm-to-inf | 2157 | 16.683 ms |
+| nex7-voigtlander-15mm-closing-aperture | 1858 | 16.683 ms |
+| nex7-zeiss-28mm-at-2.8-init | 266 | 16.683 ms |
+| nex7-zeiss-28mm-at-2.8-mid | 301 | 16.683 ms |
+
+So the 60 Hz tick is **not an A6000 quirk** — it holds on a second body, through a third-party
+manual lens, over two different eras of Sony glass. That strengthens the 60/n ladder hypothesis
+(30 = 2 ticks, 20 = 3, 15 = 4, 10 = 6, 5 = 12) without proving it: still no A1 burst capture.
+
+Two things from LexOptical's protocol doc
+([link](https://docs.google.com/document/d/1iw54nzrF0bzQgLINpcP9F8Odd0N5cd7LjlwCDPTNZK0/edit))
+matter:
+
+- The 60 Hz pulse is **region-dependent**: "60 Hz. It is reported in some regions this may
+  also run at 50 Hz." If true, the drive-rate quantisation should follow the local tick — a
+  testable prediction for a PAL-region body (25 = 50/2, 12.5 = 50/4, ...).
+- Their message 0x06 "Limit Flags" are **focus travel limits** (Focus Max / Focus Min), not
+  drive-mode limits. Same word, different thing — not to be confused with
+  `setting_drive_mode_limit_*`.
+
+Their **lens emulator** is the more concrete asset. It is a working Arduino implementation of
+the lens side with fixed init templates (0x01, 0x07, 0x08, 0x0B, ...), a 0x05/0x06 generator,
+and a lens ID in the third-party range (`0x07` payload: class `01`, protocol version `0x0160`,
+ID `0xC730`). That is exactly the platform you would use to test the capability-grid
+hypothesis under control: synthesise a lens that reports one capability cell and see which
+drive-mode tier the body offers. Caveats: NEX-7 era, 750 kbaud only, missing the newer
+message IDs (0x3D/0x3F) a current body asks for.
+
 ## Caveats about the captures
 
 - A6000, not A1; init only; one adapter, two Sony lenses.
