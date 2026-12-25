@@ -219,4 +219,12 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except BrokenPipeError:
+        # e.g. piped into head(1); avoid the traceback on shutdown
+        try:
+            sys.stdout.close()
+        except Exception:
+            pass
+        sys.exit(0)

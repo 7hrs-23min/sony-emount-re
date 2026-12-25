@@ -1,5 +1,8 @@
 # E-mount link notes — continuing `emount_tools`
 
+Upstream contribution: the standalone decoder and a short version of the 60 Hz observation were
+sent as [Entropy512/emount_tools#1](https://github.com/Entropy512/emount_tools/pull/1).
+
 Starting point: [Entropy512/emount_tools](https://github.com/Entropy512/emount_tools), his
 `libsigrokdecode` fork (`emount` branch, decoder `sony_emount`), and his
 `sigrok-dumps` repo (`emount` branch, five A6000 init captures). The decoder there needs
